@@ -31,6 +31,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -69,7 +70,13 @@ public fun SettingsScreen(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             LargeTopAppBar(
-                title = { Text(title, modifier = titleModifier) },
+                title = {
+                    // The bar composes its title twice: large below the back button, and small
+                    // beside it for the collapsed state. Only the large one may take the modifier,
+                    // or a shared element transition flies to the hidden copy and then snaps.
+                    val large = LocalTextStyle.current.fontSize > MaterialTheme.typography.titleLarge.fontSize
+                    Text(title, modifier = if (large) titleModifier else Modifier)
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
