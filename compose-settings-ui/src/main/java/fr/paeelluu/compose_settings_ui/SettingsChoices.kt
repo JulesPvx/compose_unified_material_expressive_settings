@@ -18,6 +18,7 @@
 
 package fr.paeelluu.compose_settings_ui
 
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -53,11 +54,15 @@ import androidx.compose.ui.unit.dp
  *
  * @property label Text of the chip.
  * @property selected Whether the option is on.
+ * @property icon Icon of the option. Without one, a check mark marks the selected state.
+ * @property offIcon Icon when the option is off. Without one, [icon] is struck through.
  * @property onSelectedChange Callback triggered when the chip is tapped.
  */
 public class SettingsChip(
     public val label: String,
     public val selected: Boolean,
+    public val icon: ImageVector? = null,
+    public val offIcon: ImageVector? = null,
     public val onSelectedChange: (Boolean) -> Unit
 )
 
@@ -78,7 +83,7 @@ public fun SettingsSectionScope.chips(
         TitledSetting(shape, title, subtitle, icon, isEnabled) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 chips.forEach { chip ->
-                    Chip(chip.label, chip.selected, isEnabled) { chip.onSelectedChange(!chip.selected) }
+                    Chip(chip.label, chip.selected, isEnabled, chip.icon, chip.offIcon) { chip.onSelectedChange(!chip.selected) }
                 }
             }
         }
@@ -150,15 +155,39 @@ public fun <T> SettingsSectionScope.tabs(
 }
 
 @Composable
-private fun Chip(label: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
+private fun Chip(
+    label: String,
+    selected: Boolean,
+    enabled: Boolean,
+    icon: ImageVector? = null,
+    offIcon: ImageVector? = null,
+    onClick: () -> Unit
+) {
     FilterChip(
         selected = selected,
         enabled = enabled,
         onClick = onClick,
         label = { Text(label) },
-        leadingIcon = if (selected) {
-            { Icon(Icons.Default.Check, null, Modifier.size(FilterChipDefaults.IconSize)) }
-        } else null
+        leadingIcon = when {
+            icon != null -> {
+                {
+                    val colors = MaterialTheme.colorScheme
+                    ToggleGlyph(
+                        checked = selected,
+                        icon = icon,
+                        offIcon = offIcon,
+                        gapColor = if (selected) colors.secondaryContainer else colors.surfaceContainer,
+                        modifier = Modifier.size(FilterChipDefaults.IconSize)
+                    )
+                }
+            }
+
+            selected -> {
+                { Icon(Icons.Default.Check, null, Modifier.size(FilterChipDefaults.IconSize)) }
+            }
+
+            else -> null
+        }
     )
 }
 

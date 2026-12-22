@@ -18,6 +18,14 @@
 
 package fr.paeelluu.compose_settings_ui
 
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
@@ -67,5 +75,68 @@ public fun SettingsIcon(
         Box(contentAlignment = Alignment.Center) {
             Icon(imageVector = imageVector, contentDescription = null, modifier = Modifier.size(22.dp))
         }
+    }
+}
+
+/**
+ * The leading icon of a checkable setting, showing whether it is on.
+ *
+ * @param checked Whether the setting is on.
+ * @param icon Icon when on.
+ * @param offIcon Icon when off. Without one, [icon] is struck through.
+ */
+@Composable
+public fun SettingsToggleIcon(
+    checked: Boolean,
+    icon: ImageVector,
+    offIcon: ImageVector? = null,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    val container by animateColorAsState(
+        if (checked) colors.secondaryContainer else colors.surfaceContainerHighest,
+        label = "toggle_icon_container"
+    )
+    val content by animateColorAsState(
+        if (checked) colors.onSecondaryContainer else colors.onSurfaceVariant,
+        label = "toggle_icon_content"
+    )
+    Surface(
+        modifier = modifier.size(40.dp),
+        shape = RoundedCornerShape(14.dp),
+        color = container,
+        contentColor = content
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            ToggleGlyph(checked, icon, offIcon, gapColor = container, modifier = Modifier.size(22.dp))
+        }
+    }
+}
+
+/** [icon] when on; [offIcon], or a struck through [icon], when off. */
+@Composable
+internal fun ToggleGlyph(
+    checked: Boolean,
+    icon: ImageVector,
+    offIcon: ImageVector?,
+    gapColor: Color,
+    modifier: Modifier = Modifier
+) {
+    val strike by animateFloatAsState(if (checked || offIcon != null) 0f else 1f, label = "strike")
+    val tint = LocalContentColor.current
+    Crossfade(targetState = checked, label = "toggle_glyph") { on ->
+        Icon(
+            imageVector = if (on) icon else offIcon ?: icon,
+            contentDescription = null,
+            modifier = modifier.drawWithContent {
+                drawContent()
+                if (strike == 0f) return@drawWithContent
+                val start = Offset(size.width * 0.12f, size.height * 0.12f)
+                val end = start + Offset(size.width * 0.76f, size.height * 0.76f) * strike
+                // A wider line in the background colour keeps the stroke readable over the glyph.
+                drawLine(gapColor, start, end, strokeWidth = size.width * 0.24f, cap = StrokeCap.Round)
+                drawLine(tint, start, end, strokeWidth = size.width * 0.09f, cap = StrokeCap.Round)
+            }
+        )
     }
 }
