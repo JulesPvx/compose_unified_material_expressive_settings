@@ -18,6 +18,7 @@
 
 package fr.paeelluu.compose_settings_ui
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -114,6 +115,9 @@ public fun SettingsSectionScope.banner(
 /**
  * The switch that turns a whole feature on or off, displayed as a large pill at the top of its
  * screen.
+ *
+ * @param shape Replaces the group's shape, for instance to stay concentric with a rounded sheet.
+ * @param contentPadding Padding inside the card, to go with [shape].
  */
 public fun SettingsSectionScope.masterSwitch(
     title: String,
@@ -122,15 +126,18 @@ public fun SettingsSectionScope.masterSwitch(
     subtitle: String? = null,
     icon: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
-    visible: Boolean = true
+    visible: Boolean = true,
+    shape: Shape? = null,
+    contentPadding: PaddingValues = SettingsDefaults.ContentPadding
 ) {
     val isEnabled = this.enabled && enabled
-    item(visible = visible) { shape ->
+    val customShape = shape
+    item(visible = visible) { groupShape ->
         val colors = MaterialTheme.colorScheme
         // Standalone, it is a full pill; inside a group it follows the group's shape.
         val container = if (checked) colors.primaryContainer else colors.surfaceContainerHigh
         val content = if (checked) colors.onPrimaryContainer else colors.onSurface
-        Surface(modifier = Modifier.fillMaxWidth(), shape = shape, color = container, contentColor = content) {
+        Surface(modifier = Modifier.fillMaxWidth(), shape = customShape ?: groupShape, color = container, contentColor = content) {
             Row(
                 modifier = Modifier
                     .toggleable(
@@ -140,7 +147,7 @@ public fun SettingsSectionScope.masterSwitch(
                         onValueChange = onCheckedChange
                     )
                     .alpha(if (isEnabled) 1f else 0.38f)
-                    .padding(SettingsDefaults.ContentPadding),
+                    .padding(contentPadding),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
