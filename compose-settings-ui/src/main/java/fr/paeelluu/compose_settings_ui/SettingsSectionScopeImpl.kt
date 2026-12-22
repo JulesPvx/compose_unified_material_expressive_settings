@@ -156,9 +156,7 @@ internal class SettingsSectionScopeImpl(
         )
         child.content()
         child.items.forEachIndexed { index, item ->
-            add("dependent:${child.keys[index]}") { shape ->
-                Box(modifier = Modifier.padding(start = 20.dp)) { item(shape) }
-            }
+            add("dependent:${child.keys[index]}", item)
         }
     }
 

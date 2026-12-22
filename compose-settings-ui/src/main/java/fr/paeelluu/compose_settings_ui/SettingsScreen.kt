@@ -18,6 +18,7 @@
 
 package fr.paeelluu.compose_settings_ui
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -48,6 +49,7 @@ import androidx.compose.ui.unit.dp
  * @param modifier The [Modifier] of the whole screen.
  * @param titleModifier The [Modifier] of the title, for shared element transitions.
  * @param actions Buttons at the end of the top bar.
+ * @param windowInsets Insets of the top bar. Override them when the screen does not reach the status bar.
  * @param content The sections, see [settingsSection].
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,6 +60,7 @@ public fun SettingsScreen(
     modifier: Modifier = Modifier,
     titleModifier: Modifier = Modifier,
     actions: @Composable () -> Unit = {},
+    windowInsets: WindowInsets? = null,
     content: LazyListScope.() -> Unit
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -73,6 +76,7 @@ public fun SettingsScreen(
                     }
                 },
                 actions = { actions() },
+                windowInsets = windowInsets ?: TopAppBarDefaults.windowInsets,
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.topAppBarColors(
                     scrolledContainerColor = MaterialTheme.colorScheme.background

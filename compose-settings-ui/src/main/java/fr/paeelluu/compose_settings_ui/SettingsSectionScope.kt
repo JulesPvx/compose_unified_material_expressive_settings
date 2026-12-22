@@ -49,8 +49,7 @@ public interface SettingsSectionScope {
     public val enabled: Boolean
 
     /**
-     * Adds settings that only make sense while a parent setting is on. They are indented under
-     * it and animate in and out with [visible].
+     * Adds settings that only make sense while a parent setting is on. They follow it and animate in and out with [visible].
      *
      * @param visible Whether the dependent settings are shown.
      * @param enabled Whether they are interactive.

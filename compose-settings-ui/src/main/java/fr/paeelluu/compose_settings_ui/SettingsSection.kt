@@ -104,7 +104,7 @@ public fun LazyListScope.settingsSection(
         key = baseKey?.let { bKey -> { index, _ -> "section_item_${bKey}_${scope.keys[index]}" } }
     ) { index, itemContent ->
         Box(modifier = Modifier.animateItem().padding(bottom = SettingsDefaults.ItemSpacing)) {
-            val shape = computeSettingsShape(index = index, total = scope.items.size)
+            val shape = animatedSettingsShape(index = index, total = scope.items.size)
             itemContent(shape)
         }
     }
