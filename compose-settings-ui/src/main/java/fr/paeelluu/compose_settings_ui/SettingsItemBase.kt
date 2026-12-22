@@ -63,17 +63,13 @@ public fun SettingsItemBase(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(
-                    horizontal = 24.dp,
-                    vertical = 20.dp
-                ),
+                .padding(SettingsDefaults.ContentPadding),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             if (leadingContent != null) {
                 Box(
                     modifier = Modifier
-                        .padding(end = 8.dp)
                         .then(if (!enabled) Modifier.alpha(alpha) else Modifier)
                 ) {
                     leadingContent()

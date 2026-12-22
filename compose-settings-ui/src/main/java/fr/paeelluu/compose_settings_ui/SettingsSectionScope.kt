@@ -44,6 +44,26 @@ public interface SettingsSectionScope {
     public val animatedVisibilityScope: AnimatedVisibilityScope?
 
     /**
+     * Whether the section (or the group this scope belongs to) is enabled.
+     */
+    public val enabled: Boolean
+
+    /**
+     * Adds settings that only make sense while a parent setting is on. They are indented under
+     * it and animate in and out with [visible].
+     *
+     * @param visible Whether the dependent settings are shown.
+     * @param enabled Whether they are interactive.
+     * @param content DSL for the dependent items.
+     * @category Structure & Layout
+     */
+    public fun dependentGroup(
+        visible: Boolean = true,
+        enabled: Boolean = true,
+        content: SettingsSectionScope.() -> Unit
+    )
+
+    /**
      * Adds a generic custom item to the section.
      *
      * This is the most basic building block, allowing for complete customization of the item's content.
@@ -841,6 +861,7 @@ public interface SettingsSectionScope {
      * @param valueLabel Function to convert the value to a display label.
      * @param showMinMax Whether to display the minimum and maximum values of the range.
      * @param enablePreciseControls Whether to show +/- buttons for precise adjustments.
+     * @param preciseStep Amount moved by the +/- buttons. Defaults to one slider step.
      * @param subtitle Optional secondary text.
      * @param icon Optional leading icon.
      * @param enabled Whether the slider is interactive.
@@ -862,6 +883,7 @@ public interface SettingsSectionScope {
         valueLabel: (Float) -> String = { it.toString() },
         showMinMax: Boolean = false,
         enablePreciseControls: Boolean = false,
+        preciseStep: Float? = null,
         subtitle: String? = null,
         icon: (@Composable () -> Unit)? = null,
         enabled: Boolean = true,

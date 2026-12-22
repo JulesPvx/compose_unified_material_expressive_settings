@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
  * @param enabled Whether the section is enabled.
  * @param sharedTransitionScope The shared transition scope for the section.
  * @param animatedVisibilityScope The animated visibility scope for the section.
+ * @param description Optional sentence under the title explaining what the group is for.
  * @param content The DSL for defining the items within the section.
  */
 public fun LazyListScope.settingsSection(
@@ -47,6 +48,7 @@ public fun LazyListScope.settingsSection(
     sharedTransitionScope: SharedTransitionScope? = null,
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
     titleSharedTransitionKey: Any? = null,
+    description: String? = null,
     content: SettingsSectionScope.() -> Unit
 ) {
     val scope = SettingsSectionScopeImpl(
@@ -69,7 +71,7 @@ public fun LazyListScope.settingsSection(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp)
-                    .padding(top = 16.dp, bottom = 8.dp)
+                    .padding(top = 16.dp, bottom = if (description == null) 8.dp else 2.dp)
                     .then(
                         if (titleSharedTransitionKey != null && sharedTransitionScope != null && animatedVisibilityScope != null) {
                             with(sharedTransitionScope) {
@@ -84,11 +86,24 @@ public fun LazyListScope.settingsSection(
         }
     }
 
+    if (description != null) {
+        item(key = baseKey?.let { "section_description_$it" }) {
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = titleAlpha),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 24.dp, end = 24.dp, bottom = 8.dp)
+            )
+        }
+    }
+
     itemsIndexed(
         items = scope.items,
-        key = baseKey?.let { bKey -> { index, _ -> "section_item_${bKey}_$index" } }
+        key = baseKey?.let { bKey -> { index, _ -> "section_item_${bKey}_${scope.keys[index]}" } }
     ) { index, itemContent ->
-        Box(modifier = Modifier.padding(bottom = 2.dp)) {
+        Box(modifier = Modifier.animateItem().padding(bottom = SettingsDefaults.ItemSpacing)) {
             val shape = computeSettingsShape(index = index, total = scope.items.size)
             itemContent(shape)
         }
