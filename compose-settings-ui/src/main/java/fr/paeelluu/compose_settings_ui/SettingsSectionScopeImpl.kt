@@ -18,6 +18,7 @@
 
 package fr.paeelluu.compose_settings_ui
 
+import kotlin.math.roundToInt
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -128,9 +129,40 @@ internal class SettingsSectionScopeImpl(
 ) : SettingsSectionScope {
     internal val items = mutableListOf<@Composable (Shape) -> Unit>()
 
+    /** Stable identity of each entry of [items], so the list can animate items in and out. */
+    internal val keys = mutableListOf<String>()
+
+    private val keyCounts = mutableMapOf<String, Int>()
+
+    override val enabled: Boolean get() = sectionEnabled
+
+    private fun add(key: String, content: @Composable (Shape) -> Unit) {
+        val occurrence = keyCounts.merge(key, 1, Int::plus)
+        keys.add("$key#$occurrence")
+        items.add(content)
+    }
+
+    override fun dependentGroup(
+        visible: Boolean,
+        enabled: Boolean,
+        content: SettingsSectionScope.() -> Unit
+    ) {
+        if (!visible) return
+
+        val child = SettingsSectionScopeImpl(
+            sharedTransitionScope = sharedTransitionScope,
+            animatedVisibilityScope = animatedVisibilityScope,
+            sectionEnabled = sectionEnabled && enabled
+        )
+        child.content()
+        child.items.forEachIndexed { index, item ->
+            add("dependent:${child.keys[index]}", item)
+        }
+    }
+
     override fun item(modifier: Modifier, visible: Boolean, content: @Composable (Shape) -> Unit) {
         if (visible) {
-            items.add { shape ->
+            add("item") { shape ->
                 Box(modifier = modifier.clip(shape)) {
                     content(shape)
                 }
@@ -153,7 +185,7 @@ internal class SettingsSectionScopeImpl(
         onClick: () -> Unit
     ) {
         if (visible) {
-            items.add { shape ->
+            add("action:$title") { shape ->
                 val isEnabled = sectionEnabled && enabled
                 val contentAlpha = if (isEnabled) 1f else 0.38f
                 SettingsItemBase(
@@ -206,7 +238,7 @@ internal class SettingsSectionScopeImpl(
         onLongClick: (() -> Unit)?
     ) {
         if (visible) {
-            items.add { shape ->
+            add("switch:$title") { shape ->
                 val isEnabled = sectionEnabled && enabled
                 val contentAlpha = if (isEnabled) 1f else 0.38f
                 SettingsItemBase(
@@ -267,7 +299,7 @@ internal class SettingsSectionScopeImpl(
         onLongClick: (() -> Unit)?
     ) {
         if (visible) {
-            items.add { shape ->
+            add("checkbox:$title") { shape ->
                 val isEnabled = sectionEnabled && enabled
                 val contentAlpha = if (isEnabled) 1f else 0.38f
                 SettingsItemBase(
@@ -331,7 +363,7 @@ internal class SettingsSectionScopeImpl(
         modifier: Modifier
     ) {
         if (visible) {
-            items.add { shape ->
+            add("textField:$title") { shape ->
                 val isEnabled = sectionEnabled && enabled
                 val alpha = if (isEnabled) 1f else 0.38f
 
@@ -345,7 +377,7 @@ internal class SettingsSectionScopeImpl(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                            .padding(SettingsDefaults.ContentPadding)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -415,7 +447,7 @@ internal class SettingsSectionScopeImpl(
         onClick: () -> Unit
     ) {
         if (visible) {
-            items.add { shape ->
+            add("link:$title") { shape ->
                 val isEnabled = sectionEnabled && enabled
                 val contentAlpha = if (isEnabled) 1f else 0.38f
                 SettingsItemBase(
@@ -476,7 +508,7 @@ internal class SettingsSectionScopeImpl(
         modifier: Modifier
     ) {
         if (visible) {
-            items.add { shape ->
+            add("segmentedButton") { shape ->
                 val isEnabled = sectionEnabled && enabled
 
                 Surface(
@@ -489,7 +521,7 @@ internal class SettingsSectionScopeImpl(
                     FlowRow(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                            .padding(SettingsDefaults.ContentPadding),
                         horizontalArrangement = Arrangement.spacedBy(
                             ButtonGroupDefaults.ConnectedSpaceBetween,
                             Alignment.CenterHorizontally
@@ -547,7 +579,7 @@ internal class SettingsSectionScopeImpl(
         modifier: Modifier
     ) {
         if (visible) {
-            items.add { shape ->
+            add("stepper:$title") { shape ->
                 val isEnabled = sectionEnabled && enabled
                 val contentAlpha = if (isEnabled) 1f else 0.38f
                 SettingsItemBase(
@@ -623,7 +655,7 @@ internal class SettingsSectionScopeImpl(
         onLongClick: (() -> Unit)?
     ) {
         if (visible) {
-            items.add { shape ->
+            add("info:$text") { shape ->
                 Surface(
                     modifier = modifier
                         .fillMaxWidth()
@@ -681,7 +713,7 @@ internal class SettingsSectionScopeImpl(
         onClick: (() -> Unit)?
     ) {
         if (visible) {
-            items.add { shape ->
+            add("userProfile:$name") { shape ->
                 val isEnabled = sectionEnabled && enabled
                 val contentAlpha = if (isEnabled) 1f else 0.38f
                 SettingsItemBase(
@@ -746,7 +778,7 @@ internal class SettingsSectionScopeImpl(
         content: SettingsSectionScope.() -> Unit
     ) {
         if (visible) {
-            items.add { shape ->
+            add("expandableGroup:$title") { shape ->
                 val isEnabled = sectionEnabled && enabled
                 val contentAlpha = if (isEnabled) 1f else 0.38f
                 var expanded by remember { mutableStateOf(initiallyExpanded) }
@@ -859,7 +891,7 @@ internal class SettingsSectionScopeImpl(
         onLongClick: (() -> Unit)?
     ) {
         if (visible) {
-            items.add { shape ->
+            add("selector:$title") { shape ->
                 val isEnabled = sectionEnabled && enabled
                 val contentAlpha = if (isEnabled) 1f else 0.38f
                 var expanded by remember { mutableStateOf(initiallyExpanded) }
@@ -1023,7 +1055,7 @@ internal class SettingsSectionScopeImpl(
         onLongClick: (() -> Unit)?
     ) {
         if (visible) {
-            items.add { shape ->
+            add("dialogSelector:$title") { shape ->
                 val isEnabled = sectionEnabled && enabled
                 val contentAlpha = if (isEnabled) 1f else 0.38f
                 var showDialog by remember { mutableStateOf(initiallyOpened) }
@@ -1124,7 +1156,7 @@ internal class SettingsSectionScopeImpl(
         modifier: Modifier
     ) {
         if (visible) {
-            items.add { shape ->
+            add("radioButtonGroup") { shape ->
                 val isEnabled = sectionEnabled && enabled
                 val alpha = if (isEnabled) 1f else 0.38f
 
@@ -1174,7 +1206,7 @@ internal class SettingsSectionScopeImpl(
         modifier: Modifier
     ) {
         if (visible) {
-            items.add { shape ->
+            add("multiSelectList") { shape ->
                 val isEnabled = sectionEnabled && enabled
                 val alpha = if (isEnabled) 1f else 0.38f
 
@@ -1239,7 +1271,7 @@ internal class SettingsSectionScopeImpl(
         modifier: Modifier
     ) {
         if (visible) {
-            items.add { shape ->
+            add("rangeSlider:$title") { shape ->
                 val isEnabled = sectionEnabled && enabled
                 val alpha = if (isEnabled) 1f else 0.38f
 
@@ -1253,7 +1285,7 @@ internal class SettingsSectionScopeImpl(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                            .padding(SettingsDefaults.ContentPadding)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -1328,7 +1360,7 @@ internal class SettingsSectionScopeImpl(
         onLongClick: (() -> Unit)?
     ) {
         if (visible) {
-            items.add { shape ->
+            add("timePicker:$title") { shape ->
                 val isEnabled = sectionEnabled && enabled
                 val contentAlpha = if (isEnabled) 1f else 0.38f
                 var showDialog by remember { mutableStateOf(false) }
@@ -1412,7 +1444,7 @@ internal class SettingsSectionScopeImpl(
         onLongClick: (() -> Unit)?
     ) {
         if (visible) {
-            items.add { shape ->
+            add("datePicker:$title") { shape ->
                 val isEnabled = sectionEnabled && enabled
                 val contentAlpha = if (isEnabled) 1f else 0.38f
                 var showDialog by remember { mutableStateOf(false) }
@@ -1495,7 +1527,7 @@ internal class SettingsSectionScopeImpl(
         onLongClick: (() -> Unit)?
     ) {
         if (visible) {
-            items.add { shape ->
+            add("colorPicker:$title") { shape ->
                 val isEnabled = sectionEnabled && enabled
                 val contentAlpha = if (isEnabled) 1f else 0.38f
                 var showSheet by remember { mutableStateOf(initiallyOpened) }
@@ -1741,7 +1773,7 @@ internal class SettingsSectionScopeImpl(
         modifier: Modifier
     ) {
         if (visible) {
-            items.add { _ ->
+            add("footer:$text") { _ ->
                 Text(
                     text = text,
                     style = MaterialTheme.typography.bodySmall,
@@ -1767,7 +1799,7 @@ internal class SettingsSectionScopeImpl(
         modifier: Modifier
     ) {
         if (visible) {
-            items.add { shape ->
+            add("loading:$title") { shape ->
                 Surface(
                     modifier = modifier
                         .fillMaxWidth()
@@ -1808,7 +1840,7 @@ internal class SettingsSectionScopeImpl(
         modifier: Modifier
     ) {
         if (visible) {
-            items.add { _ ->
+            add("subHeader:$text") { _ ->
                 Text(
                     text = text,
                     style = MaterialTheme.typography.labelMedium,
@@ -1834,7 +1866,7 @@ internal class SettingsSectionScopeImpl(
         modifier: Modifier
     ) {
         if (visible) {
-            items.add { shape ->
+            add("searchBar") { shape ->
                 val isEnabled = sectionEnabled && enabled
 
                 Surface(
@@ -1891,7 +1923,7 @@ internal class SettingsSectionScopeImpl(
         content: @Composable ColumnScope.() -> Unit
     ) {
         if (visible) {
-            items.add { shape ->
+            add("fullScreenSearch") { shape ->
                 val isEnabled = sectionEnabled && enabled
                 val searchBarState = rememberSearchBarState()
                 val textFieldState = rememberTextFieldState(query)
@@ -1973,6 +2005,7 @@ internal class SettingsSectionScopeImpl(
         valueLabel: (Float) -> String,
         showMinMax: Boolean,
         enablePreciseControls: Boolean,
+        preciseStep: Float?,
         subtitle: String?,
         icon: (@Composable () -> Unit)?,
         enabled: Boolean,
@@ -1983,7 +2016,7 @@ internal class SettingsSectionScopeImpl(
         modifier: Modifier
     ) {
         if (visible) {
-            items.add { shape ->
+            add("slider:$title") { shape ->
                 val isEnabled = sectionEnabled && enabled
                 val alpha = if (isEnabled) 1f else 0.38f
 
@@ -1997,7 +2030,7 @@ internal class SettingsSectionScopeImpl(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                            .padding(SettingsDefaults.ContentPadding)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -2046,8 +2079,8 @@ internal class SettingsSectionScopeImpl(
                             if (enablePreciseControls) {
                                 IconButton(
                                     onClick = {
-                                        val step = if (steps > 0) (valueRange.endInclusive - valueRange.start) / (steps + 1) else (valueRange.endInclusive - valueRange.start) / 100f
-                                        onValueChange((value - step).coerceIn(valueRange))
+                                        val step = preciseStep ?: defaultStep(valueRange, steps)
+                                        onValueChange((value - step).snapTo(preciseStep).coerceIn(valueRange))
                                         onValueChangeFinished?.invoke()
                                     },
                                     enabled = isEnabled && value > valueRange.start,
@@ -2076,8 +2109,8 @@ internal class SettingsSectionScopeImpl(
                             if (enablePreciseControls) {
                                 IconButton(
                                     onClick = {
-                                        val step = if (steps > 0) (valueRange.endInclusive - valueRange.start) / (steps + 1) else (valueRange.endInclusive - valueRange.start) / 100f
-                                        onValueChange((value + step).coerceIn(valueRange))
+                                        val step = preciseStep ?: defaultStep(valueRange, steps)
+                                        onValueChange((value + step).snapTo(preciseStep).coerceIn(valueRange))
                                         onValueChangeFinished?.invoke()
                                     },
                                     enabled = isEnabled && value < valueRange.endInclusive,
@@ -2130,7 +2163,7 @@ internal class SettingsSectionScopeImpl(
         modifier: Modifier
     ) {
         if (visible) {
-            items.add { shape ->
+            add("keywordEditor:$title") { shape ->
                 val isEnabled = sectionEnabled && enabled
 
                 Surface(
@@ -2148,7 +2181,7 @@ internal class SettingsSectionScopeImpl(
                         onRemove = onRemove,
                         enabled = isEnabled,
                         titleSharedTransitionKey = titleSharedTransitionKey,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                        modifier = Modifier.padding(SettingsDefaults.ContentPadding)
                     )
                 }
             }
@@ -2179,3 +2212,12 @@ internal class SettingsSectionScopeImpl(
         }
     }
 }
+
+private fun defaultStep(range: ClosedFloatingPointRange<Float>, steps: Int): Float {
+    val span = range.endInclusive - range.start
+    return if (steps > 0) span / (steps + 1) else span / 100f
+}
+
+/** Removes float drift after repeated [step]s. */
+private fun Float.snapTo(step: Float?): Float =
+    if (step == null) this else (this / step).roundToInt() * step

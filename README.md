@@ -62,6 +62,25 @@ LazyColumn(modifier = Modifier.fillMaxSize()) {
 }
 ```
 
+## Richer types and grouping (1.3.0)
+
+| Need | Use |
+| --- | --- |
+| Several on/off options with the same verb | `chips` |
+| One choice among 2-4 short options | `segmented` |
+| One choice among more, or longer, options | `choiceChips` |
+| Sub-screen with its current state | `navigation` |
+| Sub-screen with a quick toggle | `switchNavigation` |
+| State to fix or notice | `banner` |
+| Turning a whole feature on or off | `masterSwitch` |
+| Picking among a long list | `multiSelectSheet` |
+| Settings that depend on another one | `dependentGroup` |
+| Main destinations of a screen | `tiles` |
+| Splitting a screen in pages | `tabs` |
+| A sub-screen frame | `SettingsScreen` |
+
+`settingsSection` also takes a `description` shown under its title.
+
 ## Documentation
 
 For a comprehensive guide, component catalog, and advanced usage examples, please visit the **[Project Wiki](https://github.com/JulesPvx/compose_unified_material_expressive_settings/wiki)**.

@@ -18,6 +18,9 @@
 
 package fr.paeelluu.compose_settings_ui
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
@@ -89,9 +92,23 @@ internal class SelectorOptionsShape(
     }
 }
 
+/**
+ * [computeSettingsShape] whose corners morph when the item's place in its group changes, for
+ * instance when settings appear below what used to be the last one.
+ */
+@Composable
+internal fun animatedSettingsShape(index: Int, total: Int): RoundedCornerShape {
+    val top by animateDpAsState(if (index == 0) OuterCorner else InnerCorner, label = "top_corner")
+    val bottom by animateDpAsState(if (index == total - 1) OuterCorner else InnerCorner, label = "bottom_corner")
+    return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
+}
+
+private val OuterCorner = 28.dp
+private val InnerCorner = 4.dp
+
 internal fun computeSettingsShape(index: Int, total: Int): RoundedCornerShape {
-    val outer = 28.dp
-    val inner = 4.dp
+    val outer = OuterCorner
+    val inner = InnerCorner
 
     return when {
         total == 1 -> RoundedCornerShape(outer)
