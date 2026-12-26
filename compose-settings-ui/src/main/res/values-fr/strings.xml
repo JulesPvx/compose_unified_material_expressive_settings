@@ -1,0 +1,40 @@
+<!--
+  ~ '||''''|                                                  ||                       .|'''.|            .     .    ||
+  ~  ||  .    ... ... ... ...  ... ..    ....   ....   ....  ...  .... ...   ....      ||..  '    ....  .||.  .||.  ...  .. ...     ... .  ....
+  ~  ||''|     '|..'   ||'  ||  ||' '' .|...|| ||. '  ||. '   ||   '|.  |  .|...||      ''|||.  .|...||  ||    ||    ||   ||  ||   || ||  ||. '
+  ~  ||         .|.    ||    |  ||     ||      . '|.. . '|..  ||    '|.|   ||         .     '|| ||       ||    ||    ||   ||  ||    |''   . '|..
+  ~ .||.....| .|  ||.  ||...'  .||.     '|...' |'..|' |'..|' .||.    '|     '|...'    |'....|'   '|...'  '|.'  '|.' .||. .||. ||.  '||||. |'..|'
+  ~                    ||                                                                                                         .|....'
+  ~                   ''''
+  ~
+  ~ Copyright (c) 2026 Jules Pouvreaux
+  ~
+  ~ /home/paeelluu/StudioProjects/compose_unified_material_expressive_settings/compose-settings-ui/src/main/res/values-fr/strings.xml
+  ~
+  ~ This file is part of the Compose Unified Material Expressive Settings Library.
+  ~ Licensed under the Proprietary License.
+  ~ All rights reserved.
+  -->
+
+<resources>
+    <string name="settings_ui_back">Retour</string>
+    <string name="settings_ui_add_keyword">Ajouter un mot-clé</string>
+    <string name="settings_ui_remove">Supprimer</string>
+    <string name="settings_ui_search">Rechercher</string>
+    <string name="settings_ui_search_settings">Rechercher un paramètre…</string>
+    <string name="settings_ui_search_ellipsis">Rechercher…</string>
+    <string name="settings_ui_none_selected">Aucun</string>
+    <string name="settings_ui_decrease">Diminuer</string>
+    <string name="settings_ui_increase">Augmenter</string>
+    <string name="settings_ui_expand_options">Afficher les options</string>
+    <string name="settings_ui_selected">Sélectionné</string>
+    <string name="settings_ui_cancel">Annuler</string>
+    <string name="settings_ui_ok">OK</string>
+    <string name="settings_ui_select_date">Choisir une date</string>
+    <string name="settings_ui_hex_color">Couleur hexadécimale</string>
+    <string name="settings_ui_presets">Préréglages</string>
+    <plurals name="settings_ui_selected_count">
+        <item quantity="one">%d sélectionné</item>
+        <item quantity="other">%d sélectionnés</item>
+    </plurals>
+</resources>

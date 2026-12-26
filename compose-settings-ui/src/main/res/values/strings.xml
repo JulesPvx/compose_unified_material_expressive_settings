@@ -18,4 +18,24 @@
 
 <resources>
     <string name="app_name">compose-settings-ui</string>
+    <string name="settings_ui_back">Back</string>
+    <string name="settings_ui_add_keyword">Add Keyword</string>
+    <string name="settings_ui_remove">Remove</string>
+    <string name="settings_ui_search">Search</string>
+    <string name="settings_ui_search_settings">Search settings...</string>
+    <string name="settings_ui_search_ellipsis">Search...</string>
+    <string name="settings_ui_none_selected">None</string>
+    <string name="settings_ui_decrease">Decrease</string>
+    <string name="settings_ui_increase">Increase</string>
+    <string name="settings_ui_expand_options">Expand options</string>
+    <string name="settings_ui_selected">Selected</string>
+    <string name="settings_ui_cancel">Cancel</string>
+    <string name="settings_ui_ok">OK</string>
+    <string name="settings_ui_select_date">Select date</string>
+    <string name="settings_ui_hex_color">Hex Color</string>
+    <string name="settings_ui_presets">Presets</string>
+    <plurals name="settings_ui_selected_count">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
 </resources>

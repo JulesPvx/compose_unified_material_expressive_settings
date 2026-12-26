@@ -46,6 +46,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
@@ -60,7 +62,8 @@ import androidx.compose.ui.unit.dp
  * @param displayText Label of a choice, also searched.
  * @param supportingText Secondary line of a choice, also searched.
  * @param leadingContent Image of a choice.
- * @param summary Text shown on the row, built from the number of selected choices.
+ * @param summary Text shown on the row, built from the number of selected choices. Null for the default text.
+ * @param searchPlaceholder Placeholder of the search field. Null for the default text.
  */
 public fun <T> SettingsSectionScope.multiSelectSheet(
     title: String,
@@ -71,8 +74,8 @@ public fun <T> SettingsSectionScope.multiSelectSheet(
     displayText: (T) -> String,
     supportingText: ((T) -> String?)? = null,
     leadingContent: (@Composable (T) -> Unit)? = null,
-    summary: (Int) -> String = { if (it == 0) "None" else "$it selected" },
-    searchPlaceholder: String = "Search",
+    summary: ((Int) -> String)? = null,
+    searchPlaceholder: String? = null,
     icon: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
     visible: Boolean = true
@@ -85,7 +88,7 @@ public fun <T> SettingsSectionScope.multiSelectSheet(
             title = { Text(title, style = MaterialTheme.typography.titleMedium) },
             subtitle = {
                 Text(
-                    text = summary(selectedKeys.size),
+                    text = summary?.invoke(selectedKeys.size) ?: defaultSummary(selectedKeys.size),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -107,11 +110,17 @@ public fun <T> SettingsSectionScope.multiSelectSheet(
                 displayText = displayText,
                 supportingText = supportingText,
                 leadingContent = leadingContent,
-                searchPlaceholder = searchPlaceholder,
+                searchPlaceholder = searchPlaceholder ?: stringResource(R.string.settings_ui_search),
                 onDismiss = { open = false }
             )
         }
     }
+}
+
+@Composable
+private fun defaultSummary(count: Int): String {
+    if (count == 0) return stringResource(R.string.settings_ui_none_selected)
+    return pluralStringResource(R.plurals.settings_ui_selected_count, count, count)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
