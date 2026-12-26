@@ -52,10 +52,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.paeelluu.compose_settings_ui.R
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalSharedTransitionApi::class)
 @Composable
@@ -132,7 +134,7 @@ internal fun KeywordEditor(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Add,
-                    contentDescription = "Add Keyword",
+                    contentDescription = stringResource(R.string.settings_ui_add_keyword),
                     tint = if (newKeyword.isNotBlank() && enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha)
                 )
             }
@@ -161,7 +163,7 @@ internal fun KeywordEditor(
                         trailingIcon = {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
-                                contentDescription = "Remove",
+                                contentDescription = stringResource(R.string.settings_ui_remove),
                                 modifier = Modifier.size(14.dp)
                             )
                         },

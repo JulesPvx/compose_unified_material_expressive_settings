@@ -778,7 +778,7 @@ public interface SettingsSectionScope {
      *
      * @param query The current search query.
      * @param onQueryChange Callback triggered when the query changes.
-     * @param placeholder Placeholder text when the query is empty.
+     * @param placeholder Placeholder text when the query is empty. Null for the default text.
      * @param enabled Whether the search bar is interactive.
      * @param visible Whether the search bar is visible.
      * @param sharedTransitionKey Key for shared element transitions.
@@ -788,7 +788,7 @@ public interface SettingsSectionScope {
     public fun searchBar(
         query: String,
         onQueryChange: (String) -> Unit,
-        placeholder: String = "Search settings...",
+        placeholder: String? = null,
         enabled: Boolean = true,
         visible: Boolean = true,
         sharedTransitionKey: Any? = null,
@@ -823,7 +823,7 @@ public interface SettingsSectionScope {
      * @param onSearch Callback triggered when a search is submitted.
      * @param expanded Whether the search view is currently expanded to full screen.
      * @param onExpandedChange Callback triggered when the expansion state changes.
-     * @param placeholder Placeholder text.
+     * @param placeholder Placeholder text. Null for the default text.
      * @param enabled Whether the search bar is interactive.
      * @param visible Whether the search bar is visible.
      * @param sharedTransitionKey Key for shared element transitions.
@@ -837,7 +837,7 @@ public interface SettingsSectionScope {
         onSearch: (String) -> Unit,
         expanded: Boolean,
         onExpandedChange: (Boolean) -> Unit,
-        placeholder: String = "Search...",
+        placeholder: String? = null,
         enabled: Boolean = true,
         visible: Boolean = true,
         sharedTransitionKey: Any? = null,

@@ -18,6 +18,7 @@
 
 package fr.paeelluu.compose_settings_ui
 
+import androidx.compose.ui.res.stringResource
 import kotlin.math.roundToInt
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
@@ -619,7 +620,7 @@ internal class SettingsSectionScopeImpl(
                                     onClick = { if (value > valueRange.first) onValueChange(value - 1) },
                                     enabled = isEnabled && value > valueRange.first
                                 ) {
-                                    Icon(Icons.Default.Remove, contentDescription = "Decrease")
+                                    Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.settings_ui_decrease))
                                 }
                                 Text(
                                     text = value.toString(),
@@ -631,7 +632,7 @@ internal class SettingsSectionScopeImpl(
                                     onClick = { if (value < valueRange.last) onValueChange(value + 1) },
                                     enabled = isEnabled && value < valueRange.last
                                 ) {
-                                    Icon(Icons.Default.Add, contentDescription = "Increase")
+                                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.settings_ui_increase))
                                 }
                             }
                         }
@@ -963,7 +964,7 @@ internal class SettingsSectionScopeImpl(
                                     )
                                     Icon(
                                         imageVector = Icons.Default.ArrowDropDown,
-                                        contentDescription = "Expand options",
+                                        contentDescription = stringResource(R.string.settings_ui_expand_options),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.rotate(arrowRotation)
                                     )
@@ -1021,7 +1022,7 @@ internal class SettingsSectionScopeImpl(
                                         if (isSelected) {
                                             Icon(
                                                 imageVector = Icons.Default.Check,
-                                                contentDescription = "Selected",
+                                                contentDescription = stringResource(R.string.settings_ui_selected),
                                                 tint = MaterialTheme.colorScheme.primary
                                             )
                                         }
@@ -1136,7 +1137,7 @@ internal class SettingsSectionScopeImpl(
                         },
                         confirmButton = {
                             TextButton(onClick = { showDialog = false }) {
-                                Text("Cancel")
+                                Text(stringResource(R.string.settings_ui_cancel))
                             }
                         }
                     )
@@ -1414,10 +1415,10 @@ internal class SettingsSectionScopeImpl(
                             TextButton(onClick = {
                                 onTimeSelected(timePickerState.hour, timePickerState.minute)
                                 showDialog = false
-                            }) { Text("OK") }
+                            }) { Text(stringResource(R.string.settings_ui_ok)) }
                         },
                         dismissButton = {
-                            TextButton(onClick = { showDialog = false }) { Text("Cancel") }
+                            TextButton(onClick = { showDialog = false }) { Text(stringResource(R.string.settings_ui_cancel)) }
                         },
                         title = { Text(title) },
                         text = { TimePicker(state = timePickerState) }
@@ -1449,7 +1450,7 @@ internal class SettingsSectionScopeImpl(
                 val contentAlpha = if (isEnabled) 1f else 0.38f
                 var showDialog by remember { mutableStateOf(false) }
                 val datePickerState = rememberDatePickerState(initialSelectedDateMillis = selectedDateMillis)
-                val formatter = remember { java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.getDefault()) }
+                val formatter = remember { java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM) }
 
                 SettingsItemBase(
                     title = {
@@ -1462,7 +1463,7 @@ internal class SettingsSectionScopeImpl(
                     },
                     subtitle = {
                         Text(
-                            text = subtitle ?: selectedDateMillis?.let { formatter.format(java.util.Date(it)) } ?: "Select date",
+                            text = subtitle ?: selectedDateMillis?.let { formatter.format(java.util.Date(it)) } ?: stringResource(R.string.settings_ui_select_date),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha),
                             modifier = Modifier.sharedElementModifier(subtitleSharedTransitionKey)
@@ -1495,10 +1496,10 @@ internal class SettingsSectionScopeImpl(
                             TextButton(onClick = {
                                 onDateSelected(datePickerState.selectedDateMillis)
                                 showDialog = false
-                            }) { Text("OK") }
+                            }) { Text(stringResource(R.string.settings_ui_ok)) }
                         },
                         dismissButton = {
-                            TextButton(onClick = { showDialog = false }) { Text("Cancel") }
+                            TextButton(onClick = { showDialog = false }) { Text(stringResource(R.string.settings_ui_cancel)) }
                         }
                     ) {
                         DatePicker(state = datePickerState)
@@ -1657,7 +1658,7 @@ internal class SettingsSectionScopeImpl(
                                             }
                                         }
                                     },
-                                    label = { Text("Hex Color") },
+                                    label = { Text(stringResource(R.string.settings_ui_hex_color)) },
                                     isError = isHexError,
                                     singleLine = true,
                                     modifier = Modifier.weight(1f),
@@ -1690,7 +1691,7 @@ internal class SettingsSectionScopeImpl(
                             Spacer(modifier = Modifier.height(16.dp))
 
                             Text(
-                                text = "Presets",
+                                text = stringResource(R.string.settings_ui_presets),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
@@ -1859,7 +1860,7 @@ internal class SettingsSectionScopeImpl(
     override fun searchBar(
         query: String,
         onQueryChange: (String) -> Unit,
-        placeholder: String,
+        placeholder: String?,
         enabled: Boolean,
         visible: Boolean,
         sharedTransitionKey: Any?,
@@ -1885,7 +1886,7 @@ internal class SettingsSectionScopeImpl(
                         expanded = expanded,
                         onExpandedChange = { expanded = it },
                         enabled = isEnabled,
-                        placeholder = { Text(placeholder) },
+                        placeholder = { Text(placeholder ?: stringResource(R.string.settings_ui_search_settings)) },
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -1915,7 +1916,7 @@ internal class SettingsSectionScopeImpl(
         onSearch: (String) -> Unit,
         expanded: Boolean,
         onExpandedChange: (Boolean) -> Unit,
-        placeholder: String,
+        placeholder: String?,
         enabled: Boolean,
         visible: Boolean,
         sharedTransitionKey: Any?,
@@ -1966,7 +1967,7 @@ internal class SettingsSectionScopeImpl(
                             scope.launch { searchBarState.animateToCollapsed() }
                         },
                         enabled = isEnabled,
-                        placeholder = { Text(placeholder) },
+                        placeholder = { Text(placeholder ?: stringResource(R.string.settings_ui_search_ellipsis)) },
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -2088,7 +2089,7 @@ internal class SettingsSectionScopeImpl(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Remove,
-                                        contentDescription = "Decrease",
+                                        contentDescription = stringResource(R.string.settings_ui_decrease),
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -2118,7 +2119,7 @@ internal class SettingsSectionScopeImpl(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Add,
-                                        contentDescription = "Increase",
+                                        contentDescription = stringResource(R.string.settings_ui_increase),
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
